@@ -25,7 +25,7 @@ function applyTheme(option: echarts.EChartsOption, t: ChartTheme, family: string
   const map = (v: unknown) => (Array.isArray(v) ? v.map((a) => themedAxis(a, t)) : v ? themedAxis(v as Axis, t) : v);
   return {
     backgroundColor: "transparent",
-    animationDuration: 600,
+    animationDuration: 380,
     animationEasing: "cubicOut",
     textStyle: { color: t.text, fontFamily: family },
     color: [t.accent, t.carry, t.scheduled, t.historical],
@@ -74,7 +74,15 @@ export default function EChart({ option, height = 340, className = "", onClick }
   useEffect(() => {
     // Canvas text cannot resolve CSS variables, so pass the real next/font family name.
     const family = getComputedStyle(document.documentElement).getPropertyValue("--font-inter").trim() || "system-ui";
-    chart.current?.setOption(applyTheme(option, theme, family), { notMerge: true });
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const render = () => {
+      const settings = applyTheme(option, theme, family);
+      settings.animation = !motion.matches;
+      chart.current?.setOption(settings, { notMerge: true });
+    };
+    render();
+    motion.addEventListener("change", render);
+    return () => motion.removeEventListener("change", render);
   }, [option, theme]);
 
   useEffect(() => {

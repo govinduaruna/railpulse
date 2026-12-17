@@ -15,7 +15,8 @@ export default function RouteTrack({ stations, km, fraction, moving }: {
   const W = 1000;
   const pad = 30;
   const x = (k: number) => pad + (k / km) * (W - 2 * pad);
-  const trainX = pad + Math.min(1, Math.max(0, fraction)) * (W - 2 * pad);
+  const progress = Math.min(1, Math.max(0, fraction));
+  const trainX = pad + progress * (W - 2 * pad);
   const labelEvery = Math.max(1, Math.ceil(stations.length / 14));
   const h = hover === null ? null : stations[hover];
   const delayOf = (s: LiveStation) => s.actualDelay ?? s.predictedDelay;
@@ -24,7 +25,8 @@ export default function RouteTrack({ stations, km, fraction, moving }: {
     <div className="relative">
       <svg viewBox={`0 0 ${W} 110`} className="w-full h-auto select-none" role="img" aria-label="Route progress">
         <line x1={pad} x2={W - pad} y1={44} y2={44} strokeWidth="2" strokeLinecap="round" style={{ stroke: "var(--line)" }} />
-        <line x1={pad} x2={trainX} y1={44} y2={44} strokeWidth="3" strokeLinecap="round" style={{ stroke: "var(--accent)" }} />
+        <line className="route-progress" x1={pad} x2={W - pad} y1={44} y2={44} pathLength="1" strokeDasharray="1"
+          strokeWidth="3" strokeLinecap="round" style={{ stroke: "var(--accent)", strokeDashoffset: 1 - progress }} />
         {stations.map((s, i) => {
           const d = delayOf(s);
           return (
@@ -45,7 +47,7 @@ export default function RouteTrack({ stations, km, fraction, moving }: {
             </g>
           );
         })}
-        <g transform={`translate(${trainX}, 44)`}>
+        <g className="route-marker" style={{ transform: `translate(${trainX}px, 44px)` }}>
           <circle r="8" strokeWidth="3" style={{ fill: "var(--accent)", stroke: "var(--surface)" }} />
           {moving && (
             <text y="-16" textAnchor="middle" fontSize="11" fontWeight="600" style={{ fill: "var(--accent)" }}>

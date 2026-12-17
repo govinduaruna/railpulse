@@ -11,7 +11,7 @@ export default function ForecastPreview({ train, name, station, stationName, del
   rows: ForecastRow[];
 }) {
   return (
-    <section className="panel relative -mt-7 sm:-mt-12 px-4 sm:px-7 py-5">
+    <section className="glass relative rounded-2xl sm:rounded-3xl border -mt-7 sm:-mt-12 px-4 sm:px-7 py-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-xs font-medium text-muted">Example forecast · Day 1</p>
@@ -23,9 +23,10 @@ export default function ForecastPreview({ train, name, station, stationName, del
           <span className="font-medium text-warn">{delay} min late</span> at {stationName} ({station})
         </div>
       </div>
-      <ol className="mt-5 grid md:grid-cols-4 tabular-nums">
-        {rows.map((r) => (
-          <li key={r.station} className="group relative grid grid-cols-[1fr_auto] gap-x-2 pl-6 pb-4 last:pb-0 md:block md:pl-0 md:pb-0 md:pt-6">
+      <ol className="forecast-stops mt-5 grid md:grid-cols-4 tabular-nums">
+        {rows.map((r, i) => (
+          <li key={r.station} style={{ animationDelay: `${100 + i * 65}ms` }}
+            className="group relative grid grid-cols-[1fr_auto] gap-x-2 pl-6 pb-4 last:pb-0 md:block md:pl-0 md:pb-0 md:pt-6">
             <span aria-hidden className="absolute top-2 left-1.5 h-full w-px bg-line group-last:hidden md:w-full md:h-px" />
             <span aria-hidden className="absolute top-0.5 left-0 size-3.5 rounded-full border-[3px] border-accent bg-panel" />
             <div className="text-sm font-medium">{r.stationName} <span className="text-muted text-xs">{r.station}</span></div>

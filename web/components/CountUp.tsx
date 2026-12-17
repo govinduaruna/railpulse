@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 /** Number that counts up from zero when it scrolls into view. */
-export default function CountUp({ value, decimals = 0, suffix = "", duration = 1400 }: {
+export default function CountUp({ value, decimals = 0, suffix = "", duration = 750 }: {
   value: number;
   decimals?: number;
   suffix?: string;
@@ -14,11 +14,16 @@ export default function CountUp({ value, decimals = 0, suffix = "", duration = 1
 
   useEffect(() => {
     const el = ref.current;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (!el) return;
     let frame = 0;
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
+      if (motion.matches) {
+        setShown(value);
+        return;
+      }
       const start = performance.now();
       const tick = (now: number) => {
         const p = Math.min(1, (now - start) / duration);
@@ -27,8 +32,15 @@ export default function CountUp({ value, decimals = 0, suffix = "", duration = 1
       };
       frame = requestAnimationFrame(tick);
     });
+    const finish = () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      setShown(value);
+    };
+    motion.addEventListener("change", finish);
     observer.observe(el);
     return () => {
+      motion.removeEventListener("change", finish);
       observer.disconnect();
       cancelAnimationFrame(frame);
     };

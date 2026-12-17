@@ -31,7 +31,7 @@ export default function TrainSearch({ trains }: { trains: TrainSummary[] }) {
       onSubmit={(event) => { event.preventDefault(); select(term ? results[active] : undefined); }}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}
     >
-      <div className="flex items-center gap-2 sm:gap-3 rounded-xl border border-line bg-panel pl-3 sm:pl-4 p-1.5 shadow-sm focus-within:border-accent focus-within:ring-3 focus-within:ring-accent/10">
+      <div className="glass search-field flex items-center gap-2 sm:gap-3 rounded-full border pl-3 sm:pl-4 p-1.5">
         <svg width="20" height="20" viewBox="0 0 24 24" className="text-muted shrink-0" aria-hidden>
           <circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
           <path d="m20 20-5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -66,12 +66,12 @@ export default function TrainSearch({ trains }: { trains: TrainSummary[] }) {
             document.getElementById(`${list}-${next}`)?.scrollIntoView({ block: "nearest" });
           }}
         />
-        <button type="submit" className="shrink-0 rounded-lg px-4 sm:px-5 min-h-11 bg-accent text-accent-fg font-semibold text-sm hover:opacity-90">
+        <button type="submit" className="shrink-0 rounded-full px-4 sm:px-5 min-h-11 bg-accent text-accent-fg font-semibold text-sm">
           Track
         </button>
       </div>
       {open && (
-        <div className="absolute z-30 mt-2 w-full panel p-1.5 max-h-[min(20rem,42dvh)] overflow-auto overscroll-contain shadow-lg">
+        <div className="glass search-menu absolute z-30 mt-2 w-full rounded-2xl border p-1.5 max-h-[min(20rem,42dvh)] overflow-auto overscroll-contain">
           {!results.length && <p className="text-sm text-muted p-3" role="status">No matching train. Try a different number or station.</p>}
           <ul id={list} role="listbox" aria-label="Matching trains">
             {results.map((t, i) => (

@@ -21,6 +21,8 @@ Set `RAILRADAR_API_KEY` (free key from https://railradar.in/developers) to show 
 
 Search by train number, name, or any reporting station. Select a result or use the arrow keys and Enter. On phones, station details stack below the route progress bar. The theme button switches between light and dark and remembers your choice.
 
+Navigation, search and the sample forecast use frosted surfaces, with opaque backgrounds when blur is unsupported or reduced transparency is requested. The system's reduced-motion preference disables interface transitions, chart animations and number counting.
+
 | Route | Purpose |
 |---|---|
 | `/` | Home and train search |
