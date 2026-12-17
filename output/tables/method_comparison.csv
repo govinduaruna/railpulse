@@ -1,0 +1,5 @@
+method,mae_min,mae_ci_low,mae_ci_high,rmse_min,median_ae_min,bias_min,within_15_min_pct,skill_vs_scheduled_pct
+Scheduled ETA,56.72,53.88,59.64,113.87,23.0,-55.9,39.4,0.0
+Current delay carried forward,35.72,34.31,37.14,73.36,16.0,-20.69,48.5,37.0
+Historical average delay,41.95,39.75,44.3,87.24,21.81,-4.49,38.0,26.0
+ML (gradient boosting),26.08,25.05,27.16,57.21,10.97,-4.11,59.1,54.0

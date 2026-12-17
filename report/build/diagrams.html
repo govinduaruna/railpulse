@@ -1,0 +1,71 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  body { margin: 0; font-family: "Helvetica Neue", Arial, sans-serif; background: #fff; color: #111; }
+  .diagram { width: 1200px; padding: 28px; box-sizing: border-box; background: #fff; }
+  .row { display: flex; align-items: stretch; gap: 0; }
+  .box { border: 2px solid #1f2937; border-radius: 10px; padding: 12px 14px; background: #f8fafc; flex: 1; }
+  .box h4 { margin: 0 0 6px; font-size: 16px; }
+  .box p { margin: 0; font-size: 13px; line-height: 1.45; color: #374151; }
+  .box.dark { background: #e0f2fe; border-color: #0369a1; }
+  .box.ext { background: #fef3c7; border-color: #b45309; }
+  .box.user { background: #ede9fe; border-color: #6d28d9; }
+  .arrow { width: 46px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: #1f2937; }
+  .varrow { text-align: center; font-size: 26px; line-height: 34px; color: #1f2937; }
+  .group { border: 2px dashed #6b7280; border-radius: 14px; padding: 14px; margin: 6px 0; }
+  .group > .label { font-size: 13px; font-weight: bold; color: #4b5563; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+</style></head><body>
+
+<div id="architecture" class="diagram">
+  <div class="row">
+    <div class="box ext"><h4>etrain.info</h4><p>Public timetable and one-year running-history pages (robots.txt allows; non-commercial use)</p></div>
+    <div class="arrow">→</div>
+    <div class="group" style="flex: 3.2; margin: 0">
+      <div class="label">Offline research pipeline (Python 3.12)</div>
+      <div class="row">
+        <div class="box"><h4>collect.py</h4><p>Rate-limited fetch, HTML parsing, raw archive, SQLite</p></div>
+        <div class="arrow">→</div>
+        <div class="box"><h4>clean.py · model.py</h4><p>Station panel, forecast pairs, gradient boosting, hold-out evaluation</p></div>
+        <div class="arrow">→</div>
+        <div class="box"><h4>stats.py · export.py</h4><p>Hypothesis tests, figures, JSON model and data export</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="varrow" style="margin-left: 760px; font-size: 15px">↓ <div class="varrow" style="margin-left: 780px">↓ model.json, trains.json, insights.json …</div>nbsp;exported model.json, trains.json, insights.json …</div>
+  <div class="group">
+    <div class="label">Online application: Next.js 16 on Vercel (RailPulse)</div>
+    <div class="cols">
+      <div class="box dark"><h4>Pages (prerendered)</h4><p>Home, Live tracker (53 trains), Replay, Insights dashboard, Method — React 19 client components with Apache ECharts</p></div>
+      <div class="box dark"><h4>Route handlers</h4><p>/api/trains · /api/eta (what-if forecast) · /api/live/[train] (live or estimated status)</p></div>
+      <div class="box dark"><h4>TypeScript model</h4><p>Exact port of the 1,200 trees (median, 10th and 90th percentile) and the forecast function</p></div>
+    </div>
+  </div>
+  <div class="row" style="margin-top: 8px; gap: 12px">
+    <div class="box ext" style="flex: 1"><h4>RailRadar API (optional)</h4><p>Official live position and delay, cached 5 minutes in a shared remote cache (RAILRADAR_API_KEY)</p></div>
+    <div class="arrow">⇄</div>
+    <div class="box user" style="flex: 1"><h4>Users (browser)</h4><p>Search a train, watch the live/estimated position, report a delay, replay journeys, explore results</p></div>
+  </div>
+</div>
+
+<div id="pipeline" class="diagram" style="width: 1200px">
+  <div class="row">
+    <div class="box ext"><h4>1. Collect</h4><p>53 trains × (timetable + 1-year history) · 421,367 raw observations</p></div>
+    <div class="arrow">→</div>
+    <div class="box"><h4>2. Clean</h4><p>Missing and implausible delays removed, stations matched to timetable · 395,531 rows</p></div>
+    <div class="arrow">→</div>
+    <div class="box"><h4>3. Build pairs</h4><p>≤ 12 checkpoints per train; every (station i, later station j) · 810,030 pairs</p></div>
+    <div class="arrow">→</div>
+    <div class="box"><h4>4. Features</h4><p>Current delay, momentum, route position, timing, historical and recent behavior</p></div>
+  </div>
+  <div class="varrow" style="text-align: right; padding-right: 140px">↓</div>
+  <div class="row">
+    <div class="box user"><h4>8. Export & deploy</h4><p>Trees and data to JSON; parity-checked TypeScript model on Vercel</p></div>
+    <div class="arrow">←</div>
+    <div class="box"><h4>7. Test hypotheses</h4><p>Wilcoxon, Kruskal-Wallis, Mann-Whitney, Spearman, cluster bootstrap</p></div>
+    <div class="arrow">←</div>
+    <div class="box"><h4>6. Evaluate</h4><p>Hold-out: last 90 days, 4,149 runs; ML vs timetable, carry-forward, historical</p></div>
+    <div class="arrow">←</div>
+    <div class="box dark"><h4>5. Train</h4><p>Gradient boosting (absolute-error + two quantile models) on runs before 12 Sep 2026</p></div>
+  </div>
+</div>
+</body></html>

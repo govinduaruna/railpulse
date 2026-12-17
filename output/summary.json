@@ -1,0 +1,135 @@
+{
+ "collected": "17 Dec 2026",
+ "trains": 53,
+ "first_run": "11 Dec 2025",
+ "last_run": "10 Dec 2026",
+ "cutoff": "12 Sep 2026",
+ "methods": [
+  {
+   "method": "Scheduled ETA",
+   "mae_min": 56.72,
+   "mae_ci_low": 53.88,
+   "mae_ci_high": 59.64,
+   "rmse_min": 113.87,
+   "median_ae_min": 23.0,
+   "bias_min": -55.9,
+   "within_15_min_pct": 39.4,
+   "skill_vs_scheduled_pct": 0.0
+  },
+  {
+   "method": "Current delay carried forward",
+   "mae_min": 35.72,
+   "mae_ci_low": 34.31,
+   "mae_ci_high": 37.14,
+   "rmse_min": 73.36,
+   "median_ae_min": 16.0,
+   "bias_min": -20.69,
+   "within_15_min_pct": 48.5,
+   "skill_vs_scheduled_pct": 37.0
+  },
+  {
+   "method": "Historical average delay",
+   "mae_min": 41.95,
+   "mae_ci_low": 39.75,
+   "mae_ci_high": 44.3,
+   "rmse_min": 87.24,
+   "median_ae_min": 21.81,
+   "bias_min": -4.49,
+   "within_15_min_pct": 38.0,
+   "skill_vs_scheduled_pct": 26.0
+  },
+  {
+   "method": "ML (gradient boosting)",
+   "mae_min": 26.08,
+   "mae_ci_low": 25.05,
+   "mae_ci_high": 27.16,
+   "rmse_min": 57.21,
+   "median_ae_min": 10.97,
+   "bias_min": -4.11,
+   "within_15_min_pct": 59.1,
+   "skill_vs_scheduled_pct": 54.0
+  }
+ ],
+ "tests": [
+  {
+   "id": "H1",
+   "hypothesis": "H0: the ML ETA is no better than the scheduled ETA",
+   "test": "Wilcoxon signed-rank (one-sided, run level)",
+   "statistic": 7421304.0,
+   "p_value": 0.0,
+   "effect_size": "MAE 26.1 vs 56.7 min; skill = 54.0% (95% CI 52.2 to 55.8); ML better in 82% of runs",
+   "n": 4149,
+   "decision": "Reject H0"
+  },
+  {
+   "id": "H1b",
+   "hypothesis": "H0: the ML ETA is no better than carrying the current delay forward",
+   "test": "Wilcoxon signed-rank (one-sided, run level)",
+   "statistic": 6975265.0,
+   "p_value": 8.529063404e-263,
+   "effect_size": "MAE 26.1 vs 35.7 min; skill = 27.0% (95% CI 25.2 to 28.6); ML better in 79% of runs",
+   "n": 4149,
+   "decision": "Reject H0"
+  },
+  {
+   "id": "H1c",
+   "hypothesis": "H0: the ML ETA is no better than the historical average delay",
+   "test": "Wilcoxon signed-rank (one-sided, run level)",
+   "statistic": 6969889.0,
+   "p_value": 9.505865226e-262,
+   "effect_size": "MAE 26.1 vs 41.9 min; skill = 37.8% (95% CI 35.2 to 40.3); ML better in 73% of runs",
+   "n": 4149,
+   "decision": "Reject H0"
+  },
+  {
+   "id": "H1d",
+   "hypothesis": "H0: at departure, the ML ETA is no better than the scheduled ETA",
+   "test": "Wilcoxon signed-rank (one-sided, run level)",
+   "statistic": 7438291.0,
+   "p_value": 0.0,
+   "effect_size": "MAE 26.2 vs 46.8 min; skill = 44.1% (95% CI 41.9 to 46.1); ML better in 82% of runs",
+   "n": 4149,
+   "decision": "Reject H0"
+  },
+  {
+   "id": "H2",
+   "hypothesis": "H0: arrival delay does not differ between train categories",
+   "test": "Kruskal-Wallis H",
+   "statistic": 1525.045,
+   "p_value": 0.0,
+   "effect_size": "epsilon^2 = 0.091",
+   "n": 16733,
+   "decision": "Reject H0"
+  },
+  {
+   "id": "H3",
+   "hypothesis": "H0: fog-season (Dec-Feb) arrival delays are not higher than in other months",
+   "test": "Mann-Whitney U (one-sided)",
+   "statistic": 31815603.0,
+   "p_value": 1.241120378e-115,
+   "effect_size": "rank-biserial r = 0.238; mean arrival delay 85 vs 42 min",
+   "n": 16733,
+   "decision": "Reject H0"
+  },
+  {
+   "id": "H4",
+   "hypothesis": "H0: arrival delay does not differ by day of week",
+   "test": "Kruskal-Wallis H",
+   "statistic": 23.694,
+   "p_value": 0.000594373,
+   "effect_size": "epsilon^2 = 0.001",
+   "n": 16733,
+   "decision": "Reject H0"
+  },
+  {
+   "id": "H5",
+   "hypothesis": "H0: no monotonic association between share of route travelled and mean delay",
+   "test": "Spearman rank correlation",
+   "statistic": 0.485,
+   "p_value": 6.806659964e-70,
+   "effect_size": "rho = 0.485",
+   "n": 1166,
+   "decision": "Reject H0"
+  }
+ ]
+}

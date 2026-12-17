@@ -1,0 +1,6 @@
+category_group,runs,mean_delay,median_delay,p90_delay,max_delay,on_time_pct
+Duronto,520,54.8,8.0,213.0,802,62.5
+Rajdhani,2809,39.5,7.0,125.0,920,71.9
+Shatabdi,2340,10.8,2.0,28.0,489,81.4
+Superfast/Mail/Express,8975,77.4,14.0,260.0,1263,51.2
+Vande Bharat,2089,9.6,0.0,22.0,1203,86.0

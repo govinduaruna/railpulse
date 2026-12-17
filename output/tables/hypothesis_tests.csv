@@ -1,0 +1,9 @@
+id,hypothesis,test,statistic,p_value,effect_size,n,groups,decision
+H1,H0: the ML ETA is no better than the scheduled ETA,"Wilcoxon signed-rank (one-sided, run level)",7421304.0,0.0,MAE 26.1 vs 56.7 min; skill = 54.0% (95% CI 52.2 to 55.8); ML better in 82% of runs,4149,"['ml', 'scheduled']",Reject H0
+H1b,H0: the ML ETA is no better than carrying the current delay forward,"Wilcoxon signed-rank (one-sided, run level)",6975265.0,8.529063404367324e-263,MAE 26.1 vs 35.7 min; skill = 27.0% (95% CI 25.2 to 28.6); ML better in 79% of runs,4149,"['ml', 'carry']",Reject H0
+H1c,H0: the ML ETA is no better than the historical average delay,"Wilcoxon signed-rank (one-sided, run level)",6969889.0,9.505865226114564e-262,MAE 26.1 vs 41.9 min; skill = 37.8% (95% CI 35.2 to 40.3); ML better in 73% of runs,4149,"['ml', 'historical']",Reject H0
+H1d,"H0: at departure, the ML ETA is no better than the scheduled ETA","Wilcoxon signed-rank (one-sided, run level)",7438291.0,0.0,MAE 26.2 vs 46.8 min; skill = 44.1% (95% CI 41.9 to 46.1); ML better in 82% of runs,4149,"['ml', 'scheduled']",Reject H0
+H2,H0: arrival delay does not differ between train categories,Kruskal-Wallis H,1525.045,0.0,epsilon^2 = 0.091,16733,"['Duronto', 'Rajdhani', 'Shatabdi', 'Superfast/Mail/Express', 'Vande Bharat']",Reject H0
+H3,H0: fog-season (Dec-Feb) arrival delays are not higher than in other months,Mann-Whitney U (one-sided),31815603.0,1.2411203777435139e-115,rank-biserial r = 0.238; mean arrival delay 85 vs 42 min,16733,"['fog', 'other']",Reject H0
+H4,H0: arrival delay does not differ by day of week,Kruskal-Wallis H,23.694,0.0005943730234303615,epsilon^2 = 0.001,16733,"['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']",Reject H0
+H5,H0: no monotonic association between share of route travelled and mean delay,Spearman rank correlation,0.485,6.806659963602482e-70,rho = 0.485,1166,[],Reject H0

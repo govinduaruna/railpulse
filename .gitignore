@@ -1,0 +1,28 @@
+# Python
+.venv/
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Regenerable artifacts (python run.py build)
+data/station_delays_clean.csv
+output/model.pkl
+data/cron.log
+
+# Web app
+web/node_modules/
+web/.next/
+web/.env*
+web/next-env.d.ts
+.vercel/
+web/.vercel/
+
+# Report build intermediates
+report/build/*.html
+!report/build/diagrams.html
+report/build/*-measure.pdf
+report/build/reference.docx
+
+# OS
+.DS_Store
