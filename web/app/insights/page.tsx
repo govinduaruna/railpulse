@@ -15,9 +15,9 @@ export default function InsightsPage() {
   const ml = insights.methods.find((x) => x.method.startsWith("ML"))!;
   return (
     <div className="space-y-4">
-      <PageHeader kicker="Research dashboard" title={<>Is an ML ETA better than the timetable? <span className="text-accent">Yes.</span></>}>
-        {m.trains} trains, {m.runs.toLocaleString("en-IN")} runs between {m.firstRun} and {m.lastRun}. Models were trained on runs before{" "}
-        {m.cutoff} and tested on the {m.testRuns.toLocaleString("en-IN")} runs after it ({m.testForecasts.toLocaleString("en-IN")} forecasts).
+      <PageHeader kicker="Research insights" title="Forecast accuracy and punctuality">
+        {m.runs.toLocaleString("en-IN")} runs across {m.trains} trains from {m.firstRun} to {m.lastRun}.
+        {" "}The final {m.testRuns.toLocaleString("en-IN")} runs were held back for testing ({m.testForecasts.toLocaleString("en-IN")} forecasts).
       </PageHeader>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -27,8 +27,8 @@ export default function InsightsPage() {
           { v: m.onTimePct, s: "%", d: 1, l: "Runs arriving on time (≤ 15 min)", c: "var(--text)" },
           { v: m.intervalCoverage, s: "%", d: 1, l: "Coverage of the 80% ETA window", c: "var(--text)" },
         ].map((k) => (
-          <div key={k.l} className="panel p-5">
-            <div className="text-3xl font-semibold tabular-nums" style={{ color: k.c }}>
+          <div key={k.l} className="panel p-3 sm:p-5">
+            <div className="text-2xl sm:text-3xl font-semibold tabular-nums" style={{ color: k.c }}>
               <CountUp value={k.v} decimals={k.d} suffix={k.s} />
             </div>
             <div className="text-sm text-muted mt-1">{k.l}</div>
@@ -81,11 +81,11 @@ export default function InsightsPage() {
         <CalendarExplorer history={history as unknown as Record<string, [string, number][]>} trains={trainSummaries} />
       </Panel>
 
-      <div className="grid lg:grid-cols-[1.4fr_1fr] gap-4">
+      <div className="grid xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-4">
         <Panel kicker="Punctuality leaderboard" title="Click a column to sort, a train to track it">
           <Leaderboard trains={trainSummaries} />
         </Panel>
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <Panel kicker="Explainability" title="What drives the forecast">
             <ImportanceChart importance={insights.importance} />
           </Panel>

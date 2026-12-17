@@ -9,10 +9,8 @@ export const metadata: Metadata = { title: "Replay a journey" };
 export default function ReplayPage() {
   return (
     <div>
-      <PageHeader kicker="Replay · hold-out runs" title="Watch the forecast learn as the train moves">
-        These are real runs from the last 90 days of data, which the model never saw during training. Step through each journey to
-        see the forecast made at every station, how it compares with what actually happened, and how it beats the timetable and
-        the naive &quot;delay stays the same&quot; rule.
+      <PageHeader kicker="Journey replay" title="Follow a past journey">
+        Step through a test run and compare each forecast with the train’s recorded delay.
       </PageHeader>
       <Replay runs={replays as ReplayRun[]} trains={trainSummaries} />
     </div>

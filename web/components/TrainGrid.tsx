@@ -28,7 +28,8 @@ export default function TrainGrid({ trains }: { trains: TrainSummary[] }) {
           <button
             key={c}
             onClick={() => setCat(c)}
-            className={`px-3 py-1.5 rounded-md text-xs border transition ${cat === c ? "border-text bg-text text-bg font-medium" : "border-line text-muted hover:text-text"}`}
+            aria-pressed={cat === c}
+            className={`px-3 min-h-10 rounded-lg text-sm border transition ${cat === c ? "border-accent bg-accent/10 text-accent font-medium" : "border-line bg-panel text-muted hover:text-text"}`}
           >
             {c}
           </button>
@@ -36,7 +37,7 @@ export default function TrainGrid({ trains }: { trains: TrainSummary[] }) {
         <select
           value={sort}
           onChange={(e) => setSort(e.target.value as keyof typeof SORTS)}
-          className="ml-auto bg-subtle border border-line rounded-full px-3 py-1.5 text-xs outline-none"
+          className="sm:ml-auto max-sm:w-full bg-panel border border-line rounded-lg px-3 min-h-11 text-sm"
           aria-label="Sort trains"
         >
           <option value="number">Sort: train number</option>
@@ -58,8 +59,8 @@ export default function TrainGrid({ trains }: { trains: TrainSummary[] }) {
                 {t.category}
               </span>
             </div>
-            <div className="mt-1 font-medium truncate">{t.name}</div>
-            <div className="text-xs text-muted truncate">
+            <div className="mt-2 font-semibold group-hover:text-accent">{t.name}</div>
+            <div className="text-sm text-muted leading-relaxed">
               {t.originName} → {t.destinationName}
             </div>
             <div className="mt-3 h-1.5 rounded-full bg-subtle overflow-hidden">

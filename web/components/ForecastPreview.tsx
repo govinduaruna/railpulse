@@ -1,7 +1,7 @@
+import Link from "next/link";
 import type { ForecastRow } from "@/lib/model-core";
 import { formatDelay } from "./ui";
 
-/** A real model forecast shown on the home page: what RailPulse returns after a delay is reported. */
 export default function ForecastPreview({ train, name, station, stationName, delay, rows }: {
   train: string;
   name: string;
@@ -11,47 +11,35 @@ export default function ForecastPreview({ train, name, station, stationName, del
   rows: ForecastRow[];
 }) {
   return (
-    <div className="panel overflow-hidden">
-      <div className="px-5 py-4 border-b border-line flex items-center justify-between">
+    <section className="panel relative -mt-7 sm:-mt-12 px-4 sm:px-7 py-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="text-xs text-muted">Example forecast</div>
-          <div className="font-semibold">
-            <span className="font-mono text-muted mr-2">{train}</span>
-            {name}
-          </div>
+          <p className="text-xs font-medium text-muted">Example forecast · Day 1</p>
+          <h2 className="mt-1 text-lg font-semibold tracking-tight sm:text-xl">
+            {name} <span className="text-muted text-sm font-mono ml-1">{train}</span>
+          </h2>
         </div>
-        <span className="text-xs rounded-md border border-line bg-subtle px-2 py-1 text-muted">
-          {formatDelay(delay)} at {station}
-        </span>
+        <div className="text-sm text-muted">
+          <span className="font-medium text-warn">{delay} min late</span> at {stationName} ({station})
+        </div>
       </div>
-      <div className="px-5 py-3 text-xs text-muted">
-        Reported {delay} minutes late at {stationName}. Forecast for the stations ahead:
+      <ol className="mt-5 grid md:grid-cols-4 tabular-nums">
+        {rows.map((r) => (
+          <li key={r.station} className="group relative grid grid-cols-[1fr_auto] gap-x-2 pl-6 pb-4 last:pb-0 md:block md:pl-0 md:pb-0 md:pt-6">
+            <span aria-hidden className="absolute top-2 left-1.5 h-full w-px bg-line group-last:hidden md:w-full md:h-px" />
+            <span aria-hidden className="absolute top-0.5 left-0 size-3.5 rounded-full border-[3px] border-accent bg-panel" />
+            <div className="text-sm font-medium">{r.stationName} <span className="text-muted text-xs">{r.station}</span></div>
+            <div className="text-accent text-lg sm:text-xl font-semibold leading-tight md:mt-1">
+              {r.eta.slice(0, 5)} <span className="text-xs font-medium">{formatDelay(r.predictedDelay)}</span>
+            </div>
+            <p className="col-span-2 text-xs text-muted mt-1">Scheduled {r.scheduled.slice(0, 5)} · Range {r.delayLow} to {r.delayHigh} min</p>
+          </li>
+        ))}
+      </ol>
+      <div className="flex flex-wrap items-center justify-between mt-4 pt-3 gap-2 border-t border-line text-xs text-muted">
+        <span>Day 2 · Times in IST · 80% predicted delay range</span>
+        <Link href={`/live/${train}`} className="py-1 text-sm font-medium text-accent hover:underline">Track {train} →</Link>
       </div>
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="text-xs text-muted border-y border-line bg-subtle">
-            <th className="text-left font-medium px-5 py-2">Station</th>
-            <th className="text-left font-medium px-2 py-2">Scheduled</th>
-            <th className="text-right font-medium px-2 py-2">Delay</th>
-            <th className="text-right font-medium px-5 py-2">80% range</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.station} className="border-b border-line last:border-0">
-              <td className="px-5 py-2.5">
-                <span className="font-mono text-muted mr-2">{r.station}</span>
-                {r.stationName}
-              </td>
-              <td className="px-2 py-2.5 font-mono text-muted">{r.scheduled.replace(" (Day ", " · D").replace(")", "")}</td>
-              <td className="px-2 py-2.5 text-right font-mono font-medium text-accent">{formatDelay(r.predictedDelay)}</td>
-              <td className="px-5 py-2.5 text-right font-mono text-muted">
-                {r.delayLow}–{r.delayHigh} min
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    </section>
   );
 }

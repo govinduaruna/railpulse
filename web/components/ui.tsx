@@ -26,7 +26,7 @@ export function Panel({ children, className = "", title, kicker, actions }: {
   actions?: ReactNode;
 }) {
   return (
-    <section className={`panel p-5 ${className}`}>
+    <section className={`panel p-4 sm:p-6 ${className}`}>
       {(title || actions) && (
         <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
           <div>
@@ -44,7 +44,7 @@ export function Panel({ children, className = "", title, kicker, actions }: {
 export function Badge({ children, color, tone = "neutral" }: { children: ReactNode; color?: string; tone?: "neutral" | "accent" }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium border ${
+      className={`inline-flex shrink-0 self-start items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium border ${
         tone === "accent" ? "border-accent/30 text-accent bg-accent/5" : "border-line text-muted bg-subtle"
       }`}
     >
@@ -56,10 +56,10 @@ export function Badge({ children, color, tone = "neutral" }: { children: ReactNo
 
 export function PageHeader({ kicker, title, children }: { kicker: string; title: ReactNode; children?: ReactNode }) {
   return (
-    <div className="pt-10 pb-6">
+    <div className="pt-6 sm:pt-10 pb-5 sm:pb-7">
       <div className="text-sm font-medium text-accent">{kicker}</div>
-      <h1 className="mt-1 text-2xl sm:text-3xl font-semibold tracking-tight">{title}</h1>
-      {children && <div className="mt-3 text-muted max-w-3xl leading-relaxed">{children}</div>}
+      <h1 className="mt-1.5 text-[1.65rem] leading-tight sm:text-4xl font-semibold tracking-tight text-balance">{title}</h1>
+      {children && <div className="mt-2 text-sm sm:text-base text-muted max-w-3xl leading-relaxed">{children}</div>}
     </div>
   );
 }

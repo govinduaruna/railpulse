@@ -40,12 +40,12 @@ export default function AboutPage() {
         <Panel kicker="01 · Data" title="Collection and ethics">
           <div className="space-y-2">
             {SOURCES.map(([name, finding, use, ok]) => (
-              <div key={name} className="flex gap-3 rounded-xl border border-line p-3 bg-subtle">
+              <div key={name} className="flex flex-col sm:flex-row gap-2 sm:gap-3 rounded-xl border border-line p-3 bg-subtle">
                 <Badge color={ok ? "var(--ok)" : "var(--bad)"}>{ok ? "Used" : "Not used"}</Badge>
-                <div className="text-sm">
+                <div className="text-sm wrap-anywhere">
                   <div className="font-medium">{name}</div>
                   <div className="text-xs text-muted">{finding}</div>
-                  <div className="text-xs mt-0.5">{use}</div>
+                  {ok && <div className="text-xs mt-0.5">{use}</div>}
                 </div>
               </div>
             ))}

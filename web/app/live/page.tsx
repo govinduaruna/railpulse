@@ -9,9 +9,8 @@ export const metadata: Metadata = { title: "Live train status" };
 export default function LivePage() {
   return (
     <div>
-      <PageHeader kicker="Live status" title={<>Pick a train to track</>}>
-        Every train shows its current (or next) run with ML-forecast delays at each station ahead. With a RailRadar API key the
-        position comes from live GPS; without one, RailPulse estimates it from the timetable and the train&apos;s recent runs.
+      <PageHeader kicker="Train status" title="Find your train">
+        Choose a train to see its route and arrival forecasts. Without a live feed, positions are marked as estimates.
       </PageHeader>
       <TrainSearch trains={trainSummaries} />
       <div className="mt-6">

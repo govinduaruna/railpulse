@@ -82,12 +82,13 @@ export function MethodsChart({ methods, height = 280 }: { methods: Method[]; hei
 
 export function Tabs({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: [string, string][] }) {
   return (
-    <div className="inline-flex rounded-lg border border-line p-0.5 mb-3 bg-subtle">
+    <div className="inline-flex max-w-full rounded-lg border border-line p-0.5 mb-3 bg-subtle">
       {options.map(([v, label]) => (
         <button
           key={v}
           onClick={() => onChange(v)}
-          className={`px-3 py-1 text-xs rounded-md transition ${value === v ? "bg-panel text-text font-medium shadow-sm" : "text-muted hover:text-text"}`}
+          aria-pressed={value === v}
+          className={`px-2 sm:px-3 min-h-10 text-xs rounded-md transition ${value === v ? "bg-panel text-text font-medium shadow-sm" : "text-muted hover:text-text"}`}
         >
           {label}
         </button>

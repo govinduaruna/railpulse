@@ -148,7 +148,7 @@ export default function Replay({ runs, trains }: { runs: ReplayRun[]; trains: Tr
   return (
     <div className="space-y-4">
       <div className="panel p-4 flex flex-wrap items-end gap-4">
-        <label className="text-xs text-muted">
+        <label className="text-xs text-muted w-full sm:w-auto min-w-0">
           Train
           <select
             value={train}
@@ -157,7 +157,7 @@ export default function Replay({ runs, trains }: { runs: ReplayRun[]; trains: Tr
               setStep(0);
               setPlaying(false);
             }}
-            className="block mt-1 bg-subtle border border-line rounded-xl px-3 py-2 text-sm text-text outline-none focus:border-accent min-w-64"
+            className="block mt-1 w-full min-h-11 bg-subtle border border-line rounded-lg px-3 py-2 text-sm text-text focus:border-accent"
           >
             {[...byTrain.keys()].map((n) => {
               const t = trains.find((x) => x.number === n);
@@ -169,9 +169,9 @@ export default function Replay({ runs, trains }: { runs: ReplayRun[]; trains: Tr
             })}
           </select>
         </label>
-        <div className="text-xs text-muted">
+        <div className="text-xs text-muted w-full sm:w-auto">
           Run
-          <div className="mt-1 flex gap-1">
+          <div className="mt-1 grid grid-cols-3 gap-1">
             {trainRuns.map((r, i) => (
               <button
                 key={r.runDate}
@@ -180,14 +180,15 @@ export default function Replay({ runs, trains }: { runs: ReplayRun[]; trains: Tr
                   setStep(0);
                   setPlaying(false);
                 }}
-                className={`px-3 py-2 rounded-xl border text-sm ${i === runIdx ? "border-accent text-accent bg-accent/10" : "border-line text-muted hover:text-text"}`}
+                aria-pressed={i === runIdx}
+                className={`sm:px-3 px-1 py-2 rounded-lg min-h-11 border text-xs sm:text-sm ${i === runIdx ? "border-accent text-accent bg-accent/10" : "border-line text-muted hover:text-text"}`}
               >
-                {LEVELS[i] ?? `Run ${i + 1}`} · {r.runDate.slice(5)}
+                {LEVELS[i] ?? `Run ${i + 1}`} <span className="block sm:inline tabular-nums">{r.runDate.slice(5)}</span>
               </button>
             ))}
           </div>
         </div>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="mx-auto lg:mr-0 flex items-center gap-1.5 sm:gap-3">
           <button
             onClick={() => setStep((s) => Math.max(0, s - 1))}
             className="w-10 h-10 rounded-full border border-line hover:border-accent"
@@ -221,7 +222,7 @@ export default function Replay({ runs, trains }: { runs: ReplayRun[]; trains: Tr
       </div>
 
       <div className="panel p-4">
-        <div className="flex justify-between text-xs text-muted mb-2">
+        <div className="flex flex-wrap justify-between gap-2 text-xs text-muted mb-2">
           <span>
             {meta?.name} · run of {run.runDate} ·{" "}
             <span>{meta?.category}</span>
@@ -242,9 +243,11 @@ export default function Replay({ runs, trains }: { runs: ReplayRun[]; trains: Tr
           className="w-full"
           aria-label="Journey position"
         />
-        <div className="flex justify-between text-[10px] font-mono text-muted">
+        <div className="flex flex-wrap gap-1 sm:justify-between text-xs font-mono text-muted">
           {run.actual.map((a, i) => (
-            <button key={a.station} onClick={() => setStep(Math.min(i, maxStep))} className={i === step ? "text-accent" : i < step ? "text-accent" : ""}>
+            <button key={a.station} onClick={() => { setStep(Math.min(i, maxStep)); setPlaying(false); }}
+              aria-current={i === step ? "step" : undefined}
+              className={`min-h-9 px-1.5 rounded-md hover:bg-subtle ${i === step ? "bg-accent/10 text-accent font-bold" : ""}`}>
               {a.station}
             </button>
           ))}
@@ -254,7 +257,7 @@ export default function Replay({ runs, trains }: { runs: ReplayRun[]; trains: Tr
       <div className="grid lg:grid-cols-[1.6fr_1fr] gap-4">
         <Panel kicker={`Forecast made at ${current.station} · ${Math.round(current.km)} km`} title="How the ETA forecast evolves">
           <EChart option={option} height={400} />
-          <p className="text-xs text-muted">Faint pink lines are the forecasts made at earlier stations. The dotted cyan line is what really happened next.</p>
+          <p className="text-xs text-muted">Faint lines show earlier forecasts. The dotted line shows what happened next.</p>
         </Panel>
         <div className="space-y-4">
           <Panel kicker="Scoreboard at this station" title={`Error over the next ${score?.n ?? 0} stations`}>

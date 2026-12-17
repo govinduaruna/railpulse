@@ -3,7 +3,7 @@ import insightsJson from "@/data/insights.json";
 import trainsJson from "@/data/trains.json";
 import type { Train } from "./model-core";
 
-export const trains = trainsJson as unknown as Train[];
+export const trains: Train[] = trainsJson;
 export const insights = insightsJson;
 
 export type TrainSummary = {
@@ -16,6 +16,7 @@ export type TrainSummary = {
   destination: string;
   originName: string;
   destinationName: string;
+  stops: string;
   onTimePct: number;
   meanDelay: number;
   medianDelay: number;
@@ -34,6 +35,7 @@ export const trainSummaries: TrainSummary[] = trains
     destination: t.stations[t.stations.length - 1].code,
     originName: t.stations[0].name,
     destinationName: t.stations[t.stations.length - 1].name,
+    stops: t.stations.map((s) => `${s.code} ${s.name}`).join(" "),
     onTimePct: t.onTimePct,
     meanDelay: t.meanDelay,
     medianDelay: t.medianDelay,

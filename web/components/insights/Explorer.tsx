@@ -70,7 +70,9 @@ export function CalendarExplorer({ history, trains }: { history: Record<string, 
           Track {train} live →
         </Link>
       </div>
-      <EChart option={option} height={230} />
+      <div className="overflow-x-auto" role="region" aria-label="Daily delay calendar" tabIndex={0}>
+        <EChart option={option} height={230} className="min-w-[620px]" />
+      </div>
     </div>
   );
 }
@@ -91,18 +93,23 @@ export function Leaderboard({ trains }: { trains: TrainSummary[] }) {
       });
   }, [trains, sort, q]);
   const head = (col: Col, label: string, right = true) => (
-    <th className={`px-2 py-2 cursor-pointer select-none hover:text-accent ${right ? "text-right" : "text-left"}`} onClick={() => setSort((s) => ({ col, dir: s.col === col ? (-s.dir as 1 | -1) : -1 }))}>
-      {label} {sort.col === col ? (sort.dir === 1 ? "▲" : "▼") : ""}
+    <th aria-sort={sort.col === col ? (sort.dir === 1 ? "ascending" : "descending") : undefined}
+      className={`px-2 select-none hover:text-accent ${right ? "text-right" : "text-left"}`}>
+      <button className="min-h-11" onClick={() => setSort((s) => ({ col, dir: s.col === col && s.dir === -1 ? 1 : -1 }))}>
+        {label} {sort.col === col ? (sort.dir === 1 ? "▲" : "▼") : ""}
+      </button>
     </th>
   );
   return (
     <div>
       <input
+        aria-label="Filter by train, category or zone"
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder="Filter by train, category or zone…"
         className="w-full sm:w-80 mb-3 bg-subtle border border-line rounded-xl px-3 py-2 text-sm outline-none focus:border-accent"
       />
+      {rows.length === 0 && <p role="status" className="text-sm text-muted py-2">No trains match your filter.</p>}
       <div className="overflow-auto max-h-[520px] -mx-2">
         <table className="w-full text-sm min-w-[680px]">
           <thead className="text-xs text-muted sticky top-0 bg-bg/90 backdrop-blur">

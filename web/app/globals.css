@@ -2,15 +2,16 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Neutral, minimal palette with a single accent. Keep in sync with lib/theme.ts (used by charts). */
+/* Keep in sync with lib/theme-tokens.ts (used by charts). */
 :root {
-  --bg: #ffffff;
+  --bg: #f6f8fc;
   --surface: #ffffff;
-  --subtle: #f6f7f9;
-  --line: #e5e7eb;
-  --text: #111827;
-  --muted: #6b7280;
-  --accent: #2563eb;
+  --subtle: #f1f5fa;
+  --line: #dfe5ee;
+  --text: #10203b;
+  --muted: #52647c;
+  --accent: #1d5cda;
+  --sky: #e5efff;
   --accent-fg: #ffffff;
   --ok: #15803d;
   --warn: #b45309;
@@ -18,14 +19,15 @@
 }
 
 [data-theme="dark"] {
-  --bg: #0e0f12;
-  --surface: #15171b;
-  --subtle: #1b1e23;
-  --line: #2a2e35;
-  --text: #e6e8eb;
-  --muted: #9aa1ab;
-  --accent: #5b9cff;
-  --accent-fg: #0e0f12;
+  --bg: #0b1220;
+  --surface: #121d2f;
+  --subtle: #1b2940;
+  --line: #293950;
+  --text: #edf3ff;
+  --muted: #a8b8ce;
+  --accent: #80b3ff;
+  --accent-fg: #081527;
+  --sky: #142947;
   --ok: #4ade80;
   --warn: #fbbf24;
   --bad: #f87171;
@@ -64,9 +66,54 @@ body {
 
 /* Flat panel used for every card. */
 .panel {
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 16px;
+  box-shadow: 0 3px 10px rgb(16 32 59 / 3%);
+}
+
+button, select, input[type="range"] { cursor: pointer; }
+button, a, input, select { touch-action: manipulation; }
+button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.hero {
+  background: linear-gradient(var(--sky), var(--bg));
+  position: relative;
+}
+.hero > div { position: relative; }
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 42%;
+  border-radius: inherit;
+  background: url(/express.svg) no-repeat right bottom / 100% auto;
+  mask-image: linear-gradient(to right, transparent, black 27%);
+  pointer-events: none;
+}
+[data-theme="dark"] .hero::before {
+  filter: brightness(.76) saturate(.85);
+}
+@media (max-width: 900px) {
+  .hero::before { left: 46%; }
+}
+@media (max-width: 700px) {
+  .hero { padding-bottom: clamp(155px, 46vw, 248px); }
+  .hero::before {
+    inset: auto 0 0;
+    height: clamp(185px, 55vw, 270px);
+    background-size: min(100%, 520px) auto;
+    mask-image: linear-gradient(transparent, black 26%);
+  }
+}
+@media (max-width: 639px) {
+  select, input:not([type="range"]) { font-size: 16px; }
+  select { max-width: 100%; }
+  input[type="range"] { min-height: 36px; }
+  .panel { border-radius: 12px; }
 }
 
 /* Loading placeholder. */

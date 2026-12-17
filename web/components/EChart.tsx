@@ -14,9 +14,9 @@ function themedAxis(a: Axis, t: ChartTheme): Axis {
   return {
     axisLine: { lineStyle: { color: t.line } },
     axisTick: { lineStyle: { color: t.line } },
-    axisLabel: { color: t.muted },
     nameTextStyle: { color: t.muted },
     ...a,
+    axisLabel: { color: t.muted, hideOverlap: true, ...(a.axisLabel as object) },
     splitLine: hideSplit ? { show: false } : { lineStyle: { color: t.grid } },
   };
 }
@@ -32,15 +32,16 @@ function applyTheme(option: echarts.EChartsOption, t: ChartTheme, family: string
     grid: { left: 48, right: 20, top: 40, bottom: 40, containLabel: true },
     ...option,
     tooltip: {
+      confine: true,
       backgroundColor: t.surface,
       borderColor: t.line,
       borderWidth: 1,
       textStyle: { color: t.text, fontSize: 12 },
-      extraCssText: "border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.08);",
+      extraCssText: "max-width: min(80vw, 340px); white-space: normal; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.08);",
       ...(option.tooltip as object),
     },
     legend: option.legend
-      ? { textStyle: { color: t.muted }, inactiveColor: t.line, icon: "roundRect", itemWidth: 14, itemHeight: 8, ...(option.legend as object) }
+      ? { type: "scroll", pageTextStyle: { color: t.muted }, pageIconColor: t.accent, textStyle: { color: t.muted }, inactiveColor: t.line, icon: "roundRect", itemWidth: 14, itemHeight: 8, ...(option.legend as object) }
       : undefined,
     xAxis: map(option.xAxis) as echarts.EChartsOption["xAxis"],
     yAxis: map(option.yAxis) as echarts.EChartsOption["yAxis"],

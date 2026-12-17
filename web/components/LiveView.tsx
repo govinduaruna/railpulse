@@ -84,7 +84,7 @@ export default function LiveView({ number, name, category }: { number: string; n
 
   return (
     <div className="space-y-4">
-      <div className="panel p-5 sm:p-6">
+      <div className="panel p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -94,21 +94,22 @@ export default function LiveView({ number, name, category }: { number: string; n
                 {scenario ? "What-if scenario" : isLive ? `Live · ${status.provider}` : "Estimated by model"}
               </Badge>
             </div>
-            <h2 className="mt-2 text-2xl sm:text-3xl font-semibold">{name}</h2>
+            <h1 className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight">{name}</h1>
             <div className="text-sm text-muted mt-1">
               {stations[0]?.name} → {last?.name} · {Math.round(status.train.km)} km · run of {status.runDate} ·{" "}
-              <span className="capitalize">{status.phase}</span>
+              <span className="capitalize">{scenario ? "Scenario" : status.position.status === "arrived" ? "Arrived" : status.phase}</span>
             </div>
           </div>
-          <div className="flex items-center gap-3 text-xs text-muted">
+          <div className="flex items-center gap-3 text-xs text-muted max-sm:w-full max-sm:border-t max-sm:border-line max-sm:pt-2">
             <Countdown seconds={countdown} total={REFRESH_SECONDS} />
-            <div>
+            <div className="max-sm:flex max-sm:flex-1 max-sm:justify-between">
               <div>Auto-refresh</div>
               <button onClick={load} className="text-accent hover:underline">Refresh now</button>
             </div>
           </div>
         </div>
-        <p className="mt-3 text-xs text-muted">{scenario ? "Showing your what-if scenario. Reset to return to the live view." : status.note}</p>
+        <p className="mt-3 text-sm text-muted">{scenario ? "Showing your scenario. Reset to return to train status." : status.note}</p>
+        {error && <p role="alert" className="mt-2 text-sm text-bad">Could not refresh: {error}. Showing the last available status.</p>}
         {status.exceptions.length > 0 && <p className="mt-2 text-xs text-warn">⚠ {status.exceptions.join(" · ")}</p>}
       </div>
 
@@ -133,9 +134,19 @@ export default function LiveView({ number, name, category }: { number: string; n
         </Tile>
       </div>
 
-      <Panel kicker={isLive ? "Live position" : "Estimated position"} title="Journey progress">
-        <RouteTrack stations={stations} km={status.train.km} fraction={fraction} moving={status.phase === "running"} />
-        <div className="flex flex-wrap gap-4 text-xs text-muted mt-1">
+      <Panel kicker={scenario ? "Scenario" : isLive ? "Live position" : "Estimated position"} title="Journey progress"
+        actions={<span className="text-sm font-medium text-accent">{Math.round(fraction * status.train.km)} / {Math.round(status.train.km)} km</span>}>
+        <div className="md:hidden">
+          <progress className="w-full h-2 accent-accent" aria-label="Journey progress" max={1} value={fraction} />
+          <div className="flex justify-between text-sm text-muted mt-1"><span>{stations[0].code}</span><span>{last.code}</span></div>
+          <p className="text-sm mt-3">{scenario ? `Delay entered at ${scenario.station}` :
+            status.position.status === "not-started" ? "Not yet departed" :
+            next ? `Between ${status.position.lastStation} and ${next.name}` : `Arrived at ${last.name}`}</p>
+        </div>
+        <div className="hidden md:block">
+          <RouteTrack stations={stations} km={status.train.km} fraction={fraction} moving={!scenario && status.position.status === "between"} />
+        </div>
+        <div className="hidden md:flex flex-wrap gap-4 text-xs text-muted mt-1">
           <Legend color="var(--ok)" label="≤ 15 min" />
           <Legend color="var(--warn)" label="15–60 min" />
           <Legend color="var(--bad)" label="> 1 hour" />
@@ -143,14 +154,14 @@ export default function LiveView({ number, name, category }: { number: string; n
         </div>
       </Panel>
 
-      <div className="grid lg:grid-cols-[1.5fr_1fr] gap-4">
-        <Panel kicker="Delay trajectory" title="Actual vs forecast delay along the route">
+      <div className="grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-4">
+        <Panel className="max-lg:order-last" kicker="Delay trajectory" title="Delay along the route">
           <TrajectoryChart stations={stations} fraction={fraction} km={status.train.km} />
         </Panel>
         <Simulator stations={status.stations} runDate={status.runDate} number={number} scenario={scenario} onScenario={setScenario} />
       </div>
 
-      <Panel kicker="Station by station" title="Timetable, delays and ML ETAs">
+      <Panel kicker="Station by station · IST" title="Timetable and predicted arrivals">
         <StationTable stations={stations} />
       </Panel>
     </div>
@@ -159,15 +170,15 @@ export default function LiveView({ number, name, category }: { number: string; n
 
 function statusLabel(s: LiveStatus) {
   if (s.phase === "upcoming") return "Not started";
-  if (s.phase === "completed") return "Completed";
+  if (s.phase === "completed" || s.position.status === "arrived") return "Arrived";
   return s.position.nextStation ? `→ ${s.position.nextStation}` : "Running";
 }
 
 function Tile({ label, accent, children }: { label: string; accent: string; children: React.ReactNode }) {
   return (
-    <div className="panel p-4">
+    <div className="panel p-3 sm:p-4">
       <div className="text-xs text-muted">{label}</div>
-      <div className="mt-1 text-xl font-semibold font-mono tabular-nums" style={{ color: accent }}>
+      <div className="mt-1 text-base sm:text-xl font-semibold tabular-nums max-md:[&>span]:block" style={{ color: accent }}>
         {children}
       </div>
     </div>
@@ -298,14 +309,15 @@ function Simulator({ stations, runDate, number, scenario, onScenario }: {
   return (
     <Panel
       kicker="What-if lab"
-      title="Report a delay, watch the ETAs move"
+      title="Try a different delay"
       actions={scenario && <button onClick={() => onScenario(null)} className="text-xs text-accent hover:underline">Reset</button>}
     >
       <p className="text-xs text-muted mb-4">
-        Seen a delay on the platform or in NTES? Enter it here. The model re-forecasts every station ahead instantly.
+        Enter a delay to update arrival estimates for the remaining stops.
       </p>
-      <label className="block text-xs text-muted">Station where the delay was observed</label>
+      <label htmlFor="observed-at" className="block text-sm font-medium">Observed at</label>
       <select
+        id="observed-at"
         value={station}
         onChange={(e) => {
           setStation(e.target.value);
@@ -320,11 +332,12 @@ function Simulator({ stations, runDate, number, scenario, onScenario }: {
         ))}
       </select>
       <div className="mt-4 flex items-end justify-between">
-        <label className="text-xs text-muted">Delay at that station</label>
-        <span className="font-mono text-2xl" style={{ color: delayColor(delay) }}>{formatDelay(delay)}</span>
+        <label htmlFor="delay" className="text-sm font-medium">Delay</label>
+        <span className="font-mono text-lg" style={{ color: delayColor(delay) }}>{formatDelay(delay)}</span>
       </div>
       <input
         type="range"
+        id="delay"
         min={-30}
         max={600}
         step={5}
@@ -344,8 +357,9 @@ function Simulator({ stations, runDate, number, scenario, onScenario }: {
         <span>6h</span>
         <span>10h</span>
       </div>
-      <label className="block text-xs text-muted mt-4">Delay at the previous station (optional, adds momentum)</label>
+      <label htmlFor="prev-delay" className="block text-sm font-medium mt-4">Previous delay (optional)</label>
       <input
+        id="prev-delay"
         type="number"
         value={prev}
         onChange={(e) => {
@@ -375,10 +389,11 @@ function Simulator({ stations, runDate, number, scenario, onScenario }: {
 
 function StationTable({ stations }: { stations: LiveStation[] }) {
   const nextIdx = stations.findIndex((s) => !s.passed);
+  const max = Math.max(60, ...stations.map((x) => x.delayHigh ?? 0));
   return (
     <div className="overflow-x-auto -mx-2">
-      <table className="w-full text-sm min-w-[720px]">
-        <thead className="text-xs text-muted text-left">
+      <table className="w-full text-sm max-lg:block">
+        <thead className="text-xs text-muted text-left max-lg:sr-only">
           <tr className="border-b border-line">
             <th className="px-2 py-2">Station</th>
             <th className="px-2 py-2 text-right">km</th>
@@ -389,40 +404,42 @@ function StationTable({ stations }: { stations: LiveStation[] }) {
             <th className="px-2 py-2 text-right">Hist. on time</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="max-lg:block">
           {stations.map((s, i) => {
             const d = s.actualDelay ?? s.predictedDelay;
-            const max = Math.max(60, ...stations.map((x) => x.delayHigh ?? 0));
             return (
-              <tr key={s.code} className={`border-b border-line/50 ${i === nextIdx ? "bg-accent/5" : ""}`}>
-                <td className="px-2 py-2">
-                  <div className="flex items-center gap-2">
+              <tr key={s.code} className={`border-b border-line last:border-0 max-lg:grid max-lg:grid-cols-2 max-lg:py-3 max-lg:px-2 max-lg:gap-1 max-lg:[&>td]:p-0 max-lg:[&>td]:text-xs ${i === nextIdx ? "bg-accent/5" : ""}`}>
+                <td className="px-2 py-2 col-span-2">
+                  <div className="flex items-center gap-2 font-medium text-sm">
                     <span className="w-2 h-2 rounded-full shrink-0" style={{ background: s.passed ? delayColor(d) : "transparent", border: `2px solid ${delayColor(d)}` }} />
                     <span className="font-mono text-accent w-12">{s.code}</span>
-                    <span className="truncate">{s.name}</span>
+                    <span>{s.name}</span>
                     {i === nextIdx && <Badge tone="accent">next</Badge>}
                   </div>
                 </td>
-                <td className="px-2 py-2 text-right font-mono text-muted">{Math.round(s.km)}</td>
-                <td className="px-2 py-2 font-mono text-muted">{s.scheduled}</td>
-                <td className="px-2 py-2 font-mono" style={{ color: delayColor(d) }}>
+                <td className="px-2 py-2 lg:text-right text-muted order-last">{Math.round(s.km)}<span className="lg:hidden"> km</span></td>
+                <td className="px-2 py-2 tabular-nums text-muted"><span className="lg:hidden block">Scheduled</span>{s.scheduled}</td>
+                <td className="px-2 py-2 tabular-nums order-2" style={{ color: delayColor(d) }}>
                   {s.actualDelay !== null ? formatDelay(s.actualDelay) : s.predictedDelay !== null ? `≈ ${formatDelay(s.predictedDelay)}` : "—"}
                 </td>
-                <td className="px-2 py-2">
+                <td className="px-2 py-2 order-3 max-lg:text-right">
                   {s.delayLow !== null && s.delayHigh !== null && s.predictedDelay !== null ? (
-                    <div className="relative h-2 rounded-full bg-subtle">
+                    <div>
+                    <span className="text-muted lg:hidden">80%: {s.delayLow}–{s.delayHigh} min</span>
+                    <div className="relative h-2 rounded-full bg-subtle max-lg:hidden">
                       <div
                         className="absolute h-2 rounded-full bg-accent/40"
                         style={{ left: `${(Math.max(0, s.delayLow + 30) / (max + 30)) * 100}%`, width: `${((s.delayHigh - s.delayLow) / (max + 30)) * 100}%` }}
                       />
                       <div className="absolute w-1 h-3 -top-0.5 rounded bg-accent" style={{ left: `${((s.predictedDelay + 30) / (max + 30)) * 100}%` }} />
                     </div>
+                    </div>
                   ) : (
                     <span className="text-muted">—</span>
                   )}
                 </td>
-                <td className="px-2 py-2 font-mono">{s.etaIso ? fmtTime(s.etaIso) : s.passed ? "passed" : "—"}</td>
-                <td className="px-2 py-2 text-right font-mono text-muted">{s.onTimePct}%</td>
+                <td className="px-2 py-2 tabular-nums max-lg:text-right font-medium"><span className="lg:hidden block text-muted">ML ETA</span>{s.etaIso ? fmtTime(s.etaIso) : s.passed ? "passed" : "—"}</td>
+                <td className="px-2 py-2 text-right tabular-nums text-muted order-last">{s.onTimePct}%<span className="lg:hidden"> on time</span></td>
               </tr>
             );
           })}
