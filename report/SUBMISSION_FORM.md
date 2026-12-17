@@ -2,6 +2,9 @@
 
 Copy the text under each heading into the matching portal field.
 
+- **Live project:** https://railpulse-kappa.vercel.app
+- **Source code:** https://github.com/govinduaruna/railpulse
+
 ## Project Title
 
 Dynamic Train ETA Forecasting Using Machine Learning on Indian Railways Running Data
